@@ -1,205 +1,436 @@
-mi
-
 <!DOCTYPE html>
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>THE LOST TEMPLE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#07130d;font-family:Arial,sans-serif;color:white}
-#hud{position:absolute;top:18px;left:18px;z-index:2;text-shadow:0 2px 5px #000}
-h1{font-size:25px;letter-spacing:4px;margin:0;color:#e5c27b}
-#info{font-size:13px;margin-top:8px;line-height:1.6}
-#relics{margin-top:12px;color:#f5d98b}
-#message{position:absolute;bottom:35px;width:100%;text-align:center;font-size:15px;text-shadow:0 2px 5px black}
-#start{position:absolute;inset:0;z-index:5;background:linear-gradient(#07130ddd,#07130daa),radial-gradient(#42613c,#07130d);display:flex;align-items:center;justify-content:center;text-align:center}
-.panel{padding:30px;max-width:520px}
-.panel h1{font-size:38px}
+body{margin:0;overflow:hidden;background:#101b12;color:white;font-family:Arial,sans-serif}
+canvas{display:block}
+#hud{position:absolute;top:16px;left:16px;z-index:2;text-shadow:0 2px 5px #000;pointer-events:none}
+h1{font-size:23px;letter-spacing:4px;color:#eac77c;margin:0}
+#info{font-size:12px;line-height:1.6;margin-top:7px}
+#relics{color:#ffdc83;margin-top:9px;font-weight:bold}
+#message{position:absolute;bottom:25px;width:100%;text-align:center;text-shadow:0 2px 5px black;pointer-events:none}
+#start{position:absolute;inset:0;z-index:5;background:linear-gradient(#07130dcc,#07130daa),radial-gradient(#58724b,#07130d);display:flex;align-items:center;justify-content:center;text-align:center}
+.panel{padding:25px;max-width:500px}
+.panel h1{font-size:36px}
 .panel p{line-height:1.7;color:#ddd}
-button{background:#c59b51;color:#17130b;border:0;padding:14px 28px;font-weight:bold;letter-spacing:2px;cursor:pointer}
-#crosshair{position:absolute;top:50%;left:50%;width:5px;height:5px;border-radius:50%;background:#fff8;pointer-events:none}
- #mobileControls{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;touch-action:none}
-#stickBase{position:absolute;left:22px;bottom:28px;width:132px;height:132px;border:2px solid #ffffff88;border-radius:50%;background:#14251c88;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#d6b36ddd;border:2px solid #fff9}
-#jump{position:absolute;right:28px;bottom:42px;width:82px;height:82px;border-radius:50%;padding:0;letter-spacing:0;font-size:13px;pointer-events:auto;touch-action:none}
-#lookHint{position:absolute;right:20px;bottom:145px;color:#fff9;font-size:11px;text-shadow:0 2px 4px #000;pointer-events:none}
-@media (pointer:coarse){#mobileControls{display:block}#info{font-size:12px}#message{bottom:12px;font-size:13px}#hud{top:10px;left:12px}h1{font-size:19px}}
+button{background:#d0a653;color:#17130b;border:0;padding:15px 25px;font-weight:bold;letter-spacing:2px;border-radius:5px}
+#mobileControls{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;touch-action:none}
+#stickBase{position:absolute;left:22px;bottom:25px;width:130px;height:130px;border:2px solid #ffffff88;border-radius:50%;background:#14251c88;pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#d6b36ddd;border:2px solid white}
+#jump{position:absolute;right:25px;bottom:35px;width:80px;height:80px;border-radius:50%;padding:0;letter-spacing:0;font-size:13px;pointer-events:auto;touch-action:none}
+#run{position:absolute;right:30px;bottom:130px;width:65px;height:65px;border-radius:50%;padding:0;font-size:11px;letter-spacing:0;pointer-events:auto;touch-action:none}
+#lookHint{position:absolute;right:15px;bottom:210px;font-size:10px;color:#fff;text-shadow:0 2px 4px #000}
+@media(pointer:coarse){
+ #mobileControls{display:block}
+ #hud{top:10px;left:12px}
+ h1{font-size:18px}
+ #info{font-size:10px}
+ #message{bottom:8px;font-size:12px}
+}
 </style>
 </head>
 <body>
+
 <div id="hud">
 <h1>THE LOST TEMPLE</h1>
-<div id="info">W A S D – Muovi | SPAZIO – Salta<br>Mouse – Guarda intorno</div>
+<div id="info">W A S D - Muovi | SPAZIO - Salta<br>Mouse - Guarda intorno</div>
 <div id="relics">RELIQUIE: <span id="count">0</span> / 3</div>
 </div>
-<div id="crosshair"></div>
- <div id="mobileControls">
+
+<div id="mobileControls">
  <div id="stickBase"><div id="stick"></div></div>
- <button id="jump" type="button">SALTA</button>
+ <button id="jump">SALTA</button>
+ <button id="run">CORRI</button>
  <div id="lookHint">Trascina a destra per guardarti intorno</div>
 </div>
-<div id="message">Esplora il tempio e trova le tre reliquie perdute.</div>
+
+<div id="message">Esplora la giungla e trova le tre reliquie perdute.</div>
 
 <div id="start">
-<div class="panel">
-<h1>THE LOST TEMPLE</h1>
-<p>Una spedizione nella giungla dimenticata.<br>
-Un antico tempio nasconde tre reliquie misteriose.<br>
-Riuscirai a trovarle?</p>
-<button id="play">INIZIA L'AVVENTURA</button>
-<p style="font-size:12px">WASD per muoverti · SPAZIO per saltare · Mouse per guardare</p>
-</div>
+ <div class="panel">
+  <h1>THE LOST TEMPLE</h1>
+  <p>Una spedizione nella giungla dimenticata.<br>
+  Un antico tempio nasconde tre reliquie misteriose.<br>
+  Riuscirai a trovarle?</p>
+  <button id="play">INIZIA L'AVVENTURA</button>
+  <p style="font-size:12px">WASD per muoverti - SPAZIO per saltare</p>
+ </div>
 </div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+// SCENA E GRAFICA
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9bb49a);
-scene.fog = new THREE.Fog(0x9bb49a, 25, 100);
+scene.background = new THREE.Color(0x718c75);
+scene.fog = new THREE.FogExp2(0x718c75,0.011);
 
-const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,250);
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xdcebd2,0x35402a,2));
+// LUCI
+scene.add(new THREE.HemisphereLight(0xdcebd2,0x263326,1.7));
 
-const sun = new THREE.DirectionalLight(0xffedc4,2.2);
-sun.position.set(-15,25,12);
+const sun = new THREE.DirectionalLight(0xffdfaa,3);
+sun.position.set(-15,28,12);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-55;
+sun.shadow.camera.right=55;
+sun.shadow.camera.top=55;
+sun.shadow.camera.bottom=-55;
+sun.shadow.bias=-0.0002;
 scene.add(sun);
 
-const mat=(color,roughness=0.9)=>new THREE.MeshStandardMaterial({color,roughness});
+const fill = new THREE.DirectionalLight(0x8db7a0,0.7);
+fill.position.set(18,12,-20);
+scene.add(fill);
 
-const grass=mat(0x355b32);
-const stone=mat(0x817d67);
-const darkStone=mat(0x555849);
-const leaf=mat(0x183e25);
-const trunk=mat(0x533c25);
-const gold=new THREE.MeshStandardMaterial({color:0xe8b84f,metalness:0.65,roughness:0.25});
+const templeLight = new THREE.PointLight(0xffb84f,1.5,30);
+templeLight.position.set(0,4,-18);
+scene.add(templeLight);
 
-function box(x,y,z,sx,sy,sz,material){
- const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
- m.position.set(x,y,z);
- m.castShadow=true;m.receiveShadow=true;
- scene.add(m);return m;
+// MATERIALI
+function material(color,roughness=0.9){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+const grass=material(0x355b32);
+const stone=material(0x817d67);
+const darkStone=material(0x494c40);
+const leaf=material(0x183e25);
+const lightLeaf=material(0x315d32);
+const trunk=material(0x533c25);
+const moss=material(0x62783b);
+const gold=new THREE.MeshStandardMaterial({
+ color:0xf0bd50,metalness:0.7,roughness:0.22
+});
+
+function addBox(x,y,z,sx,sy,sz,mat){
+ const obj=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
+ obj.position.set(x,y,z);
+ obj.castShadow=true;
+ obj.receiveShadow=true;
+ scene.add(obj);
+ return obj;
 }
 
-// Terreno
-box(0,-0.5,0,110,1,110,grass);
+// TERRENO
+addBox(0,-0.5,0,110,1,110,grass);
 
-// Sentiero di pietra
-for(let i=0;i<13;i++){
- box(0,0.02,13-i*2.1,3.8,0.12,1.8,stone);
+// SENTIERO
+for(let i=0;i<17;i++){
+ const p=addBox(
+  (Math.random()-0.5)*0.6,
+  0.02,
+  14-i*2.0,
+  3.8+Math.random(),
+  0.16,
+  1.7,
+  stone
+ );
+ p.rotation.y=(Math.random()-0.5)*0.12;
 }
 
-// Tempio antico
-box(0,1,-17,18,2,9,stone);
-box(0,2.2,-17,19,0.5,10,darkStone);
-box(0,4,-21.5,19,4,0.8,stone);
-box(0,4,-12.5,19,4,0.8,stone);
+// TEMPIO
+addBox(0,1,-17,19,2,10,stone);
+addBox(0,2.2,-17,20,0.5,11,darkStone);
+addBox(0,4,-22,20,4,0.8,stone);
+addBox(0,4,-12,20,4,0.8,stone);
 
-// Colonne
-for(let x of [-7,-3.5,0,3.5,7]){
- const pillar=new THREE.Mesh(new THREE.CylinderGeometry(0.65,0.85,5,8),stone);
- pillar.position.set(x,2.8,-13.1);
- pillar.castShadow=true;scene.add(pillar);
- box(x,5.4,-13.1,1.8,0.4,1.8,darkStone);
+// PARETI LATERALI
+addBox(-9.5,3,-17,0.8,6,10,darkStone);
+addBox(9.5,3,-17,0.8,6,10,darkStone);
+
+// COLONNE
+for(const x of [-8,-4,4,8]){
+ const pillar=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.65,0.85,5.5,12),
+  stone
+ );
+ pillar.position.set(x,2.8,-12.9);
+ pillar.castShadow=true;
+ pillar.receiveShadow=true;
+ scene.add(pillar);
+
+ addBox(x,5.6,-12.9,1.8,0.4,1.8,darkStone);
+ addBox(x,0.25,-12.9,1.9,0.5,1.9,darkStone);
 }
 
-// Ingresso
-box(0,2.5,-12.35,4,5,0.5,darkStone);
-box(0,2.5,-12.0,2.8,4,0.5,mat(0x101c15));
+// INGRESSO OSCURO
+addBox(0,2.5,-11.9,3.8,5,0.5,darkStone);
+addBox(0,2.5,-11.55,2.6,4,0.3,material(0x10160f));
 
-// Alberi della giungla
-function tree(x,z,s=1){
- const t=new THREE.Mesh(new THREE.CylinderGeometry(0.25*s,0.45*s,5*s,7),trunk);
- t.position.set(x,2.5*s,z);t.castShadow=true;scene.add(t);
- for(let i=0;i<4;i++){
-  const crown=new THREE.Mesh(new THREE.SphereGeometry((1.5-i*.12)*s,8,7),leaf);
-  crown.position.set(x+(Math.random()-.5)*1.5*s,5*s+i*.35*s,z+(Math.random()-.5)*1.5*s);
-  crown.castShadow=true;scene.add(crown);
+// SCALINATA
+for(let i=0;i<4;i++){
+ addBox(0,0.18+i*0.25,-10.7-i*0.7,9-i*1.1,0.35,1,stone);
+}
+
+// ALBERI
+function makeTree(x,z,s=1){
+ const tree=new THREE.Group();
+
+ const wood=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.25*s,0.55*s,6*s,10),
+  trunk
+ );
+ wood.position.y=3*s;
+ wood.castShadow=true;
+ tree.add(wood);
+
+ for(let i=0;i<5;i++){
+  const crown=new THREE.Mesh(
+   new THREE.SphereGeometry((1.5-i*0.1)*s,12,10),
+   i%2?leaf:lightLeaf
+  );
+  crown.scale.set(1.3,0.8,1.2);
+  crown.position.set(
+   (Math.random()-0.5)*1.8*s,
+   5.2*s+i*0.25*s,
+   (Math.random()-0.5)*1.8*s
+  );
+  crown.castShadow=true;
+  crown.receiveShadow=true;
+  tree.add(crown);
+ }
+
+ // RADICI
+ for(let a=0;a<4;a++){
+  const root=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.04*s,0.22*s,1.6*s,7),
+   trunk
+  );
+  root.position.set(
+   Math.cos(a*Math.PI/2)*0.5*s,
+   0.35*s,
+   Math.sin(a*Math.PI/2)*0.5*s
+  );
+  root.rotation.z=Math.cos(a*Math.PI/2)*0.8;
+  root.rotation.x=Math.sin(a*Math.PI/2)*0.8;
+  tree.add(root);
+ }
+
+ tree.position.set(x,0,z);
+ scene.add(tree);
+}
+
+for(let i=0;i<85;i++){
+ const x=(Math.random()-0.5)*88;
+ const z=(Math.random()-0.5)*88;
+ if(Math.abs(x)<12 && z<5 && z>-28)continue;
+ makeTree(x,z,0.7+Math.random()*0.8);
+}
+
+// VEGETAZIONE BASSA
+for(let i=0;i<180;i++){
+ const x=(Math.random()-0.5)*95;
+ const z=(Math.random()-0.5)*95;
+ if(Math.abs(x)<10 && z<4 && z>-28)continue;
+
+ const plant=new THREE.Group();
+ for(let j=0;j<5;j++){
+  const blade=new THREE.Mesh(
+   new THREE.ConeGeometry(0.12,0.8+Math.random()*0.5,5),
+   j%2?leaf:moss
+  );
+  blade.position.set(
+   (Math.random()-0.5)*0.5,
+   0.35,
+   (Math.random()-0.5)*0.5
+  );
+  blade.rotation.z=(Math.random()-0.5)*0.7;
+  plant.add(blade);
+ }
+ plant.position.set(x,0,z);
+ scene.add(plant);
+}
+
+// LIANE SUL TEMPIO
+const vineMat=material(0x294b2a);
+for(const side of [-1,1]){
+ for(let i=0;i<9;i++){
+  const vine=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.025,0.045,3.5,6),
+   vineMat
+  );
+  vine.position.set(side*8.8,3,-20+i*0.65);
+  vine.rotation.z=side*0.08;
+  scene.add(vine);
  }
 }
-for(let i=0;i<65;i++){
- const x=(Math.random()-.5)*85;
- const z=(Math.random()-.5)*85;
- if(Math.abs(x)<12 && z<5 && z>-28)continue;
- tree(x,z,0.7+Math.random()*0.8);
-}
 
-// Massi
-for(let i=0;i<25;i++){
- const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6+Math.random()*1.1,0),stone);
- rock.position.set((Math.random()-.5)*65,0.4,(Math.random()-.5)*65);
+// MASSI
+for(let i=0;i<40;i++){
+ const rock=new THREE.Mesh(
+  new THREE.DodecahedronGeometry(0.5+Math.random()*1.1,1),
+  stone
+ );
+ rock.position.set(
+  (Math.random()-0.5)*75,
+  0.35,
+  (Math.random()-0.5)*75
+ );
  rock.rotation.set(Math.random(),Math.random(),Math.random());
- rock.castShadow=true;scene.add(rock);
+ rock.castShadow=true;
+ rock.receiveShadow=true;
+ scene.add(rock);
 }
 
-// Personaggio originale
+// PERSONAGGIO
 const player=new THREE.Group();
 scene.add(player);
 
-const bodyMat=mat(0x8c633c);
-const pantsMat=mat(0x303a32);
-const skinMat=mat(0xc58b61);
-const shirtMat=mat(0x9c5430);
+const skin=material(0xc58b61);
+const shirt=material(0x9c5430);
+const pants=material(0x303a32);
+const hairMat=material(0x241a12);
 
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.38,0.65,4,8),shirtMat);
-torso.position.y=1.35;torso.castShadow=true;player.add(torso);
+const torso=new THREE.Mesh(
+ new THREE.CapsuleGeometry(0.4,0.7,6,12),
+ shirt
+);
+torso.position.y=1.38;
+torso.castShadow=true;
+player.add(torso);
 
-const head=new THREE.Mesh(new THREE.SphereGeometry(0.27,16,12),skinMat);
-head.position.y=2.12;head.castShadow=true;player.add(head);
+// TESTA
+const head=new THREE.Mesh(
+ new THREE.SphereGeometry(0.28,20,16),
+ skin
+);
+head.position.y=2.12;
+head.castShadow=true;
+player.add(head);
 
-const hair=new THREE.Mesh(new THREE.SphereGeometry(0.28,12,8),mat(0x241a12));
+// CAPELLI
+const hair=new THREE.Mesh(
+ new THREE.SphereGeometry(0.29,16,12),
+ hairMat
+);
 hair.scale.set(1,0.65,1);
-hair.position.set(0,2.27,-0.03);player.add(hair);
+hair.position.set(0,2.28,-0.03);
+player.add(hair);
 
-const legs=[];
-for(let side of [-1,1]){
- const leg=new THREE.Mesh(new THREE.CapsuleGeometry(0.15,0.65,3,7),pantsMat);
- leg.position.set(side*0.2,0.55,0);
- player.add(leg);legs.push(leg);
- const arm=new THREE.Mesh(new THREE.CapsuleGeometry(0.12,0.65,3,7),skinMat);
- arm.position.set(side*0.48,1.35,0);
- arm.rotation.z=side*0.15;player.add(arm);
+// CODA
+const ponytail=new THREE.Mesh(
+ new THREE.CapsuleGeometry(0.11,0.45,4,8),
+ hairMat
+);
+ponytail.position.set(0,2.02,-0.28);
+ponytail.rotation.x=-0.5;
+player.add(ponytail);
+
+// OCCHI
+for(const side of [-1,1]){
+ const eye=new THREE.Mesh(
+  new THREE.SphereGeometry(0.035,8,8),
+  material(0x211810)
+ );
+ eye.position.set(side*0.1,2.14,0.24);
+ player.add(eye);
 }
+
+// ZAINO
+const pack=new THREE.Mesh(
+ new THREE.BoxGeometry(0.62,0.72,0.3),
+ trunk
+);
+pack.position.set(0,1.48,-0.38);
+player.add(pack);
+
+// CINTURA
+const belt=new THREE.Mesh(
+ new THREE.CylinderGeometry(0.41,0.41,0.13,12),
+ darkStone
+);
+belt.position.y=1.03;
+player.add(belt);
+
+// BRACCIA, GAMBE E SCARPE
+const legs=[];
+for(const side of [-1,1]){
+ const leg=new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.16,0.68,5,10),
+  pants
+ );
+ leg.position.set(side*0.2,0.55,0);
+ player.add(leg);
+ legs.push(leg);
+
+ const boot=new THREE.Mesh(
+  new THREE.BoxGeometry(0.32,0.2,0.48),
+  darkStone
+ );
+ boot.position.set(side*0.2,0.12,0.08);
+ player.add(boot);
+
+ const arm=new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.12,0.65,4,8),
+  skin
+ );
+ arm.position.set(side*0.48,1.35,0);
+ arm.rotation.z=side*0.15;
+ player.add(arm);
+}
+
 player.position.set(0,0,12);
 
-// Reliquie
+// RELIQUIE
 const relics=[];
-const relicPositions=[[-5,0,-5],[5,0,-8],[0,0,-24]];
+const relicPositions=[
+ [-5,0,-5],
+ [5,0,-8],
+ [0,0,-24]
+];
 
 for(const pos of relicPositions){
  const group=new THREE.Group();
- const base=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.55,0.2,8),gold);
- base.position.y=0.3;group.add(base);
- const gem=new THREE.Mesh(new THREE.OctahedronGeometry(0.48),gold);
- gem.position.y=0.9;group.add(gem);
- const glow=new THREE.PointLight(0xffc85a,2,5);
- glow.position.y=1;group.add(glow);
+
+ const base=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45,0.55,0.2,10),
+  gold
+ );
+ base.position.y=0.3;
+ group.add(base);
+
+ const gem=new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.48),
+  gold
+ );
+ gem.position.y=0.9;
+ group.add(gem);
+
+ const glow=new THREE.PointLight(0xffc85a,2.5,6);
+ glow.position.y=1;
+ group.add(glow);
+
  group.position.set(...pos);
  scene.add(group);
  relics.push(group);
 }
 
-// Trappole: pietre appuntite decorative
+// TRAPPOLE
 for(let i=0;i<7;i++){
- const spike=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.5,5),darkStone);
+ const spike=new THREE.Mesh(
+  new THREE.ConeGeometry(0.55,1.5,6),
+  darkStone
+ );
  spike.position.set(-7+i*2.2,0.65,-2);
- spike.castShadow=true;scene.add(spike);
+ spike.castShadow=true;
+ scene.add(spike);
 }
-
-// Controlli
 
 // CONTROLLI
 const keys={};
@@ -209,21 +440,14 @@ let verticalSpeed=0;
 let grounded=true;
 let collected=0;
 let started=false;
+let running=false;
 
 const stickBase=document.getElementById('stickBase');
 const stick=document.getElementById('stick');
 const jumpButton=document.getElementById('jump');
+const runButton=document.getElementById('run');
 
 let joyX=0,joyY=0;
-
-stickBase.addEventListener('pointerdown',e=>{
- stickBase.setPointerCapture(e.pointerId);
- moveStick(e);
-});
-
-stickBase.addEventListener('pointermove',e=>{
- if(stickBase.hasPointerCapture(e.pointerId))moveStick(e);
-});
 
 function moveStick(e){
  const r=stickBase.getBoundingClientRect();
@@ -237,12 +461,18 @@ function moveStick(e){
  stick.style.transform=`translate(${x}px,${y}px)`;
 }
 
+stickBase.addEventListener('pointerdown',e=>{
+ stickBase.setPointerCapture(e.pointerId);
+ moveStick(e);
+});
+stickBase.addEventListener('pointermove',e=>{
+ if(stickBase.hasPointerCapture(e.pointerId))moveStick(e);
+});
+
 function resetStick(){
- joyX=0;
- joyY=0;
+ joyX=0;joyY=0;
  stick.style.transform='translate(0,0)';
 }
-
 stickBase.addEventListener('pointerup',resetStick);
 stickBase.addEventListener('pointercancel',resetStick);
 
@@ -253,17 +483,26 @@ jumpButton.addEventListener('pointerdown',e=>{
 jumpButton.addEventListener('pointerup',()=>keys.Space=false);
 jumpButton.addEventListener('pointercancel',()=>keys.Space=false);
 
+runButton.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ running=true;
+});
+runButton.addEventListener('pointerup',()=>running=false);
+runButton.addEventListener('pointercancel',()=>running=false);
+
 addEventListener('keydown',e=>{
  keys[e.code]=true;
  if(e.code==='Space')e.preventDefault();
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=true;
 });
-addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('keyup',e=>{
+ keys[e.code]=false;
+ if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=false;
+});
 
-// Telecamera touch
+// SGUARDO TOUCH
 let touchLookId=null;
-let lastTouchX=0;
-let lastTouchY=0;
-
+let lastTouchX=0,lastTouchY=0;
 renderer.domElement.style.touchAction='none';
 
 renderer.domElement.addEventListener('pointerdown',e=>{
@@ -276,27 +515,32 @@ renderer.domElement.addEventListener('pointerdown',e=>{
 renderer.domElement.addEventListener('pointermove',e=>{
  if(e.pointerId!==touchLookId)return;
  yaw-=(e.clientX-lastTouchX)*0.006;
- pitch=Math.max(-0.15,Math.min(0.65,pitch+(e.clientY-lastTouchY)*0.004));
+ pitch=THREE.MathUtils.clamp(
+  pitch+(e.clientY-lastTouchY)*0.004,
+  -0.15,0.65
+ );
  lastTouchX=e.clientX;
  lastTouchY=e.clientY;
 });
 
-function stopTouchLook(e){
+function stopLook(e){
  if(e.pointerId===touchLookId)touchLookId=null;
 }
+renderer.domElement.addEventListener('pointerup',stopLook);
+renderer.domElement.addEventListener('pointercancel',stopLook);
 
-renderer.domElement.addEventListener('pointerup',stopTouchLook);
-renderer.domElement.addEventListener('pointercancel',stopTouchLook);
-
-// Mouse per computer
+// SGUARDO MOUSE
 document.addEventListener('mousemove',e=>{
  if(document.pointerLockElement===renderer.domElement){
   yaw-=e.movementX*0.0025;
-  pitch=Math.max(-0.15,Math.min(0.65,pitch+e.movementY*0.002));
+  pitch=THREE.MathUtils.clamp(
+   pitch+e.movementY*0.002,
+   -0.15,0.65
+  );
  }
 });
 
-// Avvio gioco
+// AVVIO
 document.getElementById('play').addEventListener('click',()=>{
  started=true;
  document.getElementById('start').style.display='none';
@@ -305,26 +549,32 @@ document.getElementById('play').addEventListener('click',()=>{
  }
 });
 
+// MOVIMENTO
 function updatePlayer(dt){
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
  const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  const move=new THREE.Vector3();
 
  if(keys.KeyW||keys.ArrowUp)move.add(forward);
- move.addScaledVector(forward,-joyY);
-move.addScaledVector(right,joyX);
  if(keys.KeyS||keys.ArrowDown)move.sub(forward);
  if(keys.KeyD||keys.ArrowRight)move.add(right);
  if(keys.KeyA||keys.ArrowLeft)move.sub(right);
 
+ move.addScaledVector(forward,-joyY);
+ move.addScaledVector(right,joyX);
+
  if(move.length()>0){
   move.normalize();
-  player.position.addScaledVector(move,7*dt);
+  const speed=running?11:7;
+  player.position.addScaledVector(move,speed*dt);
   player.rotation.y=Math.atan2(-move.x,-move.z);
-  legs[0].rotation.x=Math.sin(performance.now()*0.012)*0.7;
-  legs[1].rotation.x=-legs[0].rotation.x;
+
+  const swing=Math.sin(performance.now()*0.012*(running?1.5:1))*0.7;
+  legs[0].rotation.x=swing;
+  legs[1].rotation.x=-swing;
  }else{
-  legs[0].rotation.x=0;legs[1].rotation.x=0;
+  legs[0].rotation.x=0;
+  legs[1].rotation.x=0;
  }
 
  if(keys.Space&&grounded){
@@ -333,29 +583,36 @@ move.addScaledVector(right,joyX);
  }
  verticalSpeed-=18*dt;
  player.position.y+=verticalSpeed*dt;
+
  if(player.position.y<0){
-  player.position.y=0;verticalSpeed=0;grounded=true;
+  player.position.y=0;
+  verticalSpeed=0;
+  grounded=true;
  }
 
  player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);
  player.position.z=THREE.MathUtils.clamp(player.position.z,-48,48);
 
- // Raccolta delle reliquie
+ // RACCOLTA RELIQUIE
  for(let i=relics.length-1;i>=0;i--){
   const r=relics[i];
   r.rotation.y+=dt;
   r.position.y=Math.sin(performance.now()*0.002+i)*0.12;
+
   if(player.position.distanceTo(r.position)<1.8){
    scene.remove(r);
    relics.splice(i,1);
    collected++;
    document.getElementById('count').textContent=collected;
    document.getElementById('message').textContent=
-    collected===3?'HAI TROVATO TUTTE LE RELIQUIE! IL TEMPIO È TUO!':'Hai trovato una reliquia antica!';
+    collected===3
+    ?'HAI TROVATO TUTTE LE RELIQUIE! IL TEMPIO È TUO!'
+    :'Hai trovato una reliquia antica!';
   }
  }
 }
 
+// TELECAMERA
 function updateCamera(){
  const target=new THREE.Vector3(
   player.position.x+Math.sin(yaw)*6,
@@ -363,20 +620,31 @@ function updateCamera(){
   player.position.z+Math.cos(yaw)*6
  );
  camera.position.lerp(target,0.12);
- camera.lookAt(player.position.x,player.position.y+1.3,player.position.z);
+ camera.lookAt(
+  player.position.x,
+  player.position.y+1.3,
+  player.position.z
+ );
 }
 
+// ANIMAZIONE
 const clock=new THREE.Clock();
 
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),0.04);
+
  if(started)updatePlayer(dt);
  updateCamera();
+
+ // ANIMAZIONE LUCI DEL TEMPIO
+ templeLight.intensity=1.3+Math.sin(performance.now()*0.002)*0.2;
+
  renderer.render(scene,camera);
 }
 animate();
 
+// RIDIMENSIONAMENTO
 addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
