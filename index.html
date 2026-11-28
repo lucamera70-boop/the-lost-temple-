@@ -252,7 +252,41 @@ addEventListener('keyup',e=>keys[e.code]=false);
 
 // Il blocco del mouse si attiva solo su computer
 
+let touchLookId=null;
+let lastTouchX=0;
+let lastTouchY=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!started||e.pointerType!=='touch'||e.clientX<innerWidth*0.4)return;
+ touchLookId=e.pointerId;
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(e.pointerId!==touchLookId)return;
+ const dx=e.clientX-lastTouchX;
+ const dy=e.clientY-lastTouchY;
+ yaw-=dx*0.006;
+ pitch=Math.max(-0.15,Math.min(0.65,pitch+dy*0.004));
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+});
+
+function stopTouchLook(e){
+ if(e.pointerId===touchLookId)touchLookId=null;
+}
+
+renderer.domElement.addEventListener('pointerup',stopTouchLook);
+renderer.domElement.addEventListener('pointercancel',stopTouchLook);
+renderer.domElement.style.touchAction='none';
+
 document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===renderer.domElement){
+  yaw-=e.movementX*0.0025;
+  pitch=Math.max(-0.15,Math.min(0.65,pitch+e.movementY*0.002));
+ }
+});
  let touchLookId=null;
 let lastTouchX=0;
 let lastTouchY=0;
