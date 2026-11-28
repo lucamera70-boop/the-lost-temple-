@@ -1,3 +1,4 @@
+
 name: Build THE LOST TEMPLE APK
 
 on:
@@ -12,6 +13,7 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
       - name: Scarica il progetto
         uses: actions/checkout@v4
@@ -32,7 +34,7 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Prepara il progetto web e scarica modelli 3D CC0
+      - name: Prepara progetto web e Three.js
         run: |
           set -e
           mkdir -p www/vendor/three/examples www/assets
@@ -41,67 +43,146 @@ jobs:
           npm install three@0.160.0
           cp -R node_modules/three/build/. www/vendor/three/
           cp -R node_modules/three/examples/jsm www/vendor/three/examples/
+
+      - name: Scarica vegetazione 3D Poly Haven
+        run: |
+          set -e
           python3 - <<'PY'
           import json, os, urllib.request, urllib.parse
+
           ASSETS = ['fern_02', 'tree_small_02', 'jacaranda_tree']
           BASE = 'www/assets'
+
           def get_json(url):
-              req = urllib.request.Request(url, headers={'User-Agent':'THE-LOST-TEMPLE-Offline-Builder/1.0'})
-              with urllib.request.urlopen(req, timeout=60) as r: return json.load(r)
+              req = urllib.request.Request(
+                  url,
+                  headers={'User-Agent':'THE-LOST-TEMPLE-Builder/1.0'}
+              )
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.load(r)
+
           def find_gltf(node, path=''):
-              found=[]
+              found = []
               if isinstance(node, dict):
-                  u=node.get('url')
-                  if isinstance(u,str) and ('.gltf' in u.lower() or '.glb' in u.lower()):
-                      found.append((path,node))
-                  for k,v in node.items(): found += find_gltf(v, path+'/'+str(k))
-              elif isinstance(node,list):
-                  for i,v in enumerate(node): found += find_gltf(v,path+'/'+str(i))
+                  u = node.get('url')
+                  if isinstance(u, str) and (
+                      '.gltf' in u.lower() or '.glb' in u.lower()
+                  ):
+                      found.append((path, node))
+                  for k, v in node.items():
+                      found += find_gltf(v, path+'/'+str(k))
+              elif isinstance(node, list):
+                  for i, v in enumerate(node):
+                      found += find_gltf(v, path+'/'+str(i))
               return found
+
           def download_file(url, dest):
               os.makedirs(os.path.dirname(dest), exist_ok=True)
-              req=urllib.request.Request(url,headers={'User-Agent':'THE-LOST-TEMPLE-Offline-Builder/1.0'})
-              with urllib.request.urlopen(req,timeout=120) as r, open(dest,'wb') as f: f.write(r.read())
+              req = urllib.request.Request(
+                  url,
+                  headers={'User-Agent':'THE-LOST-TEMPLE-Builder/1.0'}
+              )
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  with open(dest, 'wb') as f:
+                      f.write(r.read())
+
           def download_tree(entry, folder):
-              url=entry.get('url')
-              if not url: return
-              name=os.path.basename(urllib.parse.urlparse(url).path)
-              dest=os.path.join(folder,name)
-              download_file(url,dest)
-              includes=entry.get('includes',{})
-              if isinstance(includes,dict):
-                  for rel,meta in includes.items():
-                      if isinstance(meta,dict) and meta.get('url'):
-                          target=os.path.join(folder,rel)
-                          os.makedirs(os.path.dirname(target),exist_ok=True)
-                          download_file(meta['url'],target)
+              url = entry.get('url')
+              if not url:
+                  return
+              name = os.path.basename(
+                  urllib.parse.urlparse(url).path
+              )
+              download_file(url, os.path.join(folder, name))
+
+              includes = entry.get('includes', {})
+              if isinstance(includes, dict):
+                  for rel, meta in includes.items():
+                      if isinstance(meta, dict) and meta.get('url'):
+                          target = os.path.join(folder, rel)
+                          download_file(meta['url'], target)
+
           for asset in ASSETS:
-              print('Download asset:',asset)
-              data=get_json('https://api.polyhaven.com/files/'+asset)
-              candidates=find_gltf(data)
-              # Prefer 1K or 2K glTF, not large source/8K files.
-              candidates.sort(key=lambda x:(0 if '/2k/' in x[0].lower() else 1 if '/1k/' in x[0].lower() else 2, len(x[0])))
-              if not candidates: raise RuntimeError('Nessun file glTF trovato per '+asset)
-              folder=os.path.join(BASE,asset)
-              os.makedirs(folder,exist_ok=True)
-              download_tree(candidates[0][1],folder)
-              # Three.js uses a predictable local entry filename.
-              entry=candidates[0][1]
-              source=os.path.join(folder,os.path.basename(urllib.parse.urlparse(entry['url']).path))
-              target=os.path.join(folder,'scene.gltf')
-              if source.lower().endswith('.gltf') and source != target:
-                  os.replace(source,target)
+              print('Download:', asset)
+              data = get_json(
+                  'https://api.polyhaven.com/files/' + asset
+              )
+              candidates = find_gltf(data)
+
+              candidates.sort(
+                  key=lambda x: (
+                      0 if '/2k/' in x[0].lower()
+                      else 1 if '/1k/' in x[0].lower()
+                      else 2,
+                      len(x[0])
+                  )
+              )
+
+              if not candidates:
+                  raise RuntimeError(
+                      'Nessun file glTF trovato per ' + asset
+                  )
+
+              entry = candidates[0][1]
+              folder = os.path.join(BASE, asset)
+              os.makedirs(folder, exist_ok=True)
+              download_tree(entry, folder)
+
+              source = os.path.join(
+                  folder,
+                  os.path.basename(
+                      urllib.parse.urlparse(entry['url']).path
+                  )
+              )
+
+              if source.lower().endswith('.gltf'):
+                  target = os.path.join(folder, 'scene.gltf')
+                  if source != target:
+                      os.replace(source, target)
               elif source.lower().endswith('.glb'):
-                  os.replace(source,os.path.join(folder,'scene.glb'))
-                  # GLTFLoader accepts GLB; JS will use scene.glb for this model.
-              if not os.path.exists(target) and not os.path.exists(os.path.join(folder,'scene.glb')):
-                  raise RuntimeError('Download incompleto: '+asset)
+                  os.replace(
+                      source,
+                      os.path.join(folder, 'scene.glb')
+                  )
+
+              if not (
+                  os.path.exists(os.path.join(folder, 'scene.gltf'))
+                  or os.path.exists(os.path.join(folder, 'scene.glb'))
+              ):
+                  raise RuntimeError(
+                      'Download incompleto: ' + asset
+                  )
           PY
 
-      - name: Installa Capacitor
-        run: npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+      - name: Genera personaggio 3D animato
+        run: |
+          set -e
+          mkdir -p www/assets/character/generated
 
-      - name: Crea il progetto Android
+          npx -y ara3d@0.9.0 export \
+            --preset "The Soldier" \
+            --detail low \
+            --formats glb \
+            --animations locomotion,jump \
+            --out www/assets/character/generated
+
+          MODEL="$(find www/assets/character/generated \
+            -type f -iname '*.glb' -print -quit)"
+
+          if [ -z "$MODEL" ]; then
+            echo "ERRORE: nessun modello GLB generato"
+            find www/assets/character/generated -type f
+            exit 1
+          fi
+
+          cp "$MODEL" www/assets/character/adventurer.glb
+          ls -lh www/assets/character/adventurer.glb
+
+      - name: Installa Capacitor
+        run: |
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Crea progetto Android
         run: |
           npx cap init "THE LOST TEMPLE" com.lucamera70.losttemple --web-dir www
           npx cap add android
