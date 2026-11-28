@@ -300,6 +300,8 @@ function updatePlayer(dt){
  const move=new THREE.Vector3();
 
  if(keys.KeyW||keys.ArrowUp)move.add(forward);
+ move.addScaledVector(forward,-joyY);
+move.addScaledVector(right,joyX);
  if(keys.KeyS||keys.ArrowDown)move.sub(forward);
  if(keys.KeyD||keys.ArrowRight)move.add(right);
  if(keys.KeyA||keys.ArrowLeft)move.sub(right);
