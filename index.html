@@ -250,7 +250,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 
-renderer.domElement.addEventListener('click',()=>{
+if(matchMedia('(pointer:fine)').matches){
+ renderer.domElement.requestPointerLock();
+}
  if(started)renderer.domElement.requestPointerLock();
 });
 
