@@ -1,59 +1,64 @@
-
 name: Build THE LOST TEMPLE APK
 
 on:
-  workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
-      - '.github/workflows/android.yml'
-      - 'main/**'
       - 'index.html'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Scarica il progetto
         uses: actions/checkout@v4
 
-      - name: Configura Node
+      - name: Installa Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Configura Java
+      - name: Installa Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Configura Android
+      - name: Installa Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
 
-      - name: Installa piattaforma Android
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Prepara il gioco
+      - name: Prepara il progetto web
         run: |
-          mkdir www
+          mkdir -p www/vendor/three
           cp index.html www/index.html
           npm init -y
+          npm install three@0.160.0
+          cp -R node_modules/three/build/. www/vendor/three/
+
+      - name: Installa Capacitor
+        run: |
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Crea il progetto Android
+        run: |
           npx cap init "THE LOST TEMPLE" com.lucamera70.losttemple --web-dir www
           npx cap add android
           npx cap sync android
 
-      - name: Crea APK
+      - name: Compila APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Salva APK
+      - name: Pubblica APK
         uses: actions/upload-artifact@v4
         with:
           name: THE-LOST-TEMPLE-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
