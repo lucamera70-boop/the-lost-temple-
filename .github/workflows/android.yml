@@ -38,7 +38,7 @@ jobs:
       - name: Prepara il gioco
         run: |
           mkdir www
-          cp main/index.html www/index.html
+          cp index.html www/index.html
           npm init -y
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap init "THE LOST TEMPLE" com.lucamera70.losttemple --web-dir www
