@@ -207,7 +207,43 @@ let verticalSpeed=0;
 let grounded=true;
 let collected=0;
 let started=false;
+ 
+const stickBase=document.getElementById('stickBase');
+const stick=document.getElementById('stick');
+const jumpButton=document.getElementById('jump');
+let joyX=0,joyY=0;
 
+stickBase.addEventListener('pointerdown',e=>{
+ stickBase.setPointerCapture(e.pointerId);
+ moveStick(e);
+});
+stickBase.addEventListener('pointermove',e=>{
+ if(stickBase.hasPointerCapture(e.pointerId))moveStick(e);
+});
+function moveStick(e){
+ const r=stickBase.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=42;
+ const d=Math.hypot(x,y);
+ if(d>max){x=x/d*max;y=y/d*max;}
+ joyX=x/max;
+ joyY=y/max;
+ stick.style.transform=`translate(${x}px,${y}px)`;
+}
+function resetStick(){
+ joyX=0;joyY=0;
+ stick.style.transform='translate(0,0)';
+}
+stickBase.addEventListener('pointerup',resetStick);
+stickBase.addEventListener('pointercancel',resetStick);
+jumpButton.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ keys.Space=true;
+});
+jumpButton.addEventListener('pointerup',()=>keys.Space=false);
+jumpButton.addEventListener('pointercancel',()=>keys.Space=false);
+jumpButton.addEventListener('pointerleave',()=>keys.Space=false);
 addEventListener('keydown',e=>{
  keys[e.code]=true;
  if(e.code==='Space')e.preventDefault();
