@@ -250,11 +250,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 
-if(matchMedia('(pointer:fine)').matches){
- renderer.domElement.requestPointerLock();
-}
- if(started)renderer.domElement.requestPointerLock();
-});
+// Il blocco del mouse si attiva solo su computer
 
 document.addEventListener('mousemove',e=>{
  let touchLookId=null;
