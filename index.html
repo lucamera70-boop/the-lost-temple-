@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="it">
 <head>
@@ -6,131 +7,615 @@
 <meta name="theme-color" content="#101a13">
 <title>THE LOST TEMPLE</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a13;font-family:Arial,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{padding:9px 12px;border:1px solid #d5bd8a55;border-radius:10px;background:#07110dcc;color:#f5eddb;text-shadow:0 2px 3px #000;box-shadow:0 5px 18px #0005;font-size:13px}.brand{font-weight:900;letter-spacing:2px;color:#e8c98c}.small{font-size:11px;color:#d4d0c3;margin-top:4px}#message{position:fixed;z-index:10;left:50%;top:23%;transform:translateX(-50%);max-width:86%;padding:12px 17px;border-radius:10px;background:#07110dee;border:1px solid #d9b66f;color:#fff;text-align:center;font-weight:bold;display:none}#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;background:linear-gradient(180deg,#07120c66,#07120cf2),radial-gradient(ellipse at 50% 40%,#526d45,#111b13 70%)}#start h1{font-size:clamp(34px,9vw,62px);letter-spacing:4px;color:#e9c987;text-shadow:0 5px 18px #000;margin:0 0 10px}#start p{max-width:560px;line-height:1.55;color:#e4e0d4}button{border:1px solid #f0d18d;border-radius:10px;background:linear-gradient(#a77a3d,#69431e);color:white;padding:14px 22px;font-size:16px;font-weight:bold;box-shadow:0 5px 18px #0007}#controls{position:fixed;inset:0;z-index:8;display:none;pointer-events:none}#stick{position:absolute;left:22px;bottom:max(24px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff1c;pointer-events:auto}#knob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;border:2px solid #ffffffaa;background:#d9bd7a99}#jump{position:absolute;right:24px;bottom:max(38px,env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;padding:0;pointer-events:auto}#hint{position:absolute;bottom:7px;left:0;right:0;text-align:center;color:#fff9;font-size:10px}#loading{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;background:#07110de8;color:#f3e5c4;text-align:center;padding:24px}#loading div{max-width:300px;line-height:1.5}@media(hover:hover) and (pointer:fine){#controls{display:none!important}}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a13;font-family:Arial,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.panel{padding:9px 12px;border:1px solid #d5bd8a55;border-radius:10px;background:#07110dcc;color:#f5eddb;text-shadow:0 2px 3px #000;box-shadow:0 5px 18px #0005;font-size:13px}
+.brand{font-weight:900;letter-spacing:2px;color:#e8c98c}
+.small{font-size:11px;color:#d4d0c3;margin-top:4px}
+#message{position:fixed;z-index:10;left:50%;top:23%;transform:translateX(-50%);max-width:86%;padding:12px 17px;border-radius:10px;background:#07110dee;border:1px solid #d9b66f;color:#fff;text-align:center;font-weight:bold;display:none}
+#start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;background:linear-gradient(180deg,#07120c66,#07120cf2),radial-gradient(ellipse at 50% 40%,#526d45,#111b13 70%)}
+#start h1{font-size:clamp(34px,9vw,62px);letter-spacing:4px;color:#e9c987;text-shadow:0 5px 18px #000;margin:0 0 10px}
+#start p{max-width:560px;line-height:1.55;color:#e4e0d4}
+button{border:1px solid #f0d18d;border-radius:10px;background:linear-gradient(#a77a3d,#69431e);color:white;padding:14px 22px;font-size:16px;font-weight:bold;box-shadow:0 5px 18px #0007}
+#controls{position:fixed;inset:0;z-index:8;display:none;pointer-events:none}
+#stick{position:absolute;left:22px;bottom:max(24px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:2px solid #ffffff55;background:#ffffff1c;pointer-events:auto}
+#knob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;border:2px solid #ffffffaa;background:#d9bd7a99}
+#jump{position:absolute;right:24px;bottom:max(38px,env(safe-area-inset-bottom));width:82px;height:82px;border-radius:50%;padding:0;pointer-events:auto}
+#hint{position:absolute;bottom:7px;left:0;right:0;text-align:center;color:#fff9;font-size:10px}
+#loading{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;background:#07110de8;color:#f3e5c4;text-align:center;padding:24px}
+#loading div{max-width:300px;line-height:1.5}
+@media(hover:hover) and (pointer:fine){#controls{display:none!important}}
 </style>
-  <script type="importmap">
-{
-  "imports": {
-    "three": "./vendor/three/three.module.js"
-  }
-}
+<script type="importmap">
+{"imports":{"three":"./vendor/three/three.module.js"}}
 </script>
 </head>
 <body>
 <div id="game"></div>
-<div id="hud"><div class="panel"><div class="brand">THE LOST TEMPLE</div><div id="relics" class="small">RELIQUIE 0 / 3</div></div><div class="panel" id="status">GIUNGLA PERDUTA</div></div>
+<div id="hud">
+  <div class="panel">
+    <div class="brand">THE LOST TEMPLE</div>
+    <div id="relics" class="small">RELIQUIE 0 / 3</div>
+  </div>
+  <div class="panel" id="status">GIUNGLA PERDUTA</div>
+</div>
 <div id="message"></div>
-<div id="controls"><div id="stick"><div id="knob"></div></div><button id="jump">SALTA</button><div id="hint">Trascina il joystick per muoverti</div></div>
-<div id="start"><h1>THE LOST TEMPLE</h1><p>Attraversa la giungla, recupera le tre reliquie e raggiungi il santuario. Le risorse 3D vengono caricate dalla memoria dell'app: dopo l'installazione puoi giocare offline.</p><p><b>PC:</b> WASD / frecce, SPAZIO per saltare.<br><b>Android:</b> joystick e pulsante SALTA.</p><button id="play">INIZIA L'AVVENTURA</button></div>
-<div id="loading"><div>Preparazione della giungla…<br><small>Al primo avvio attendi qualche secondo.</small></div></div>
+<div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="jump">SALTA</button>
+  <div id="hint">Trascina il joystick per muoverti</div>
+</div>
+<div id="start">
+  <h1>THE LOST TEMPLE</h1>
+  <p>Attraversa la giungla, recupera le tre reliquie e raggiungi il santuario. Le risorse 3D vengono caricate dalla memoria dell'app.</p>
+  <p><b>PC:</b> WASD / frecce, SPAZIO per saltare.<br><b>Android:</b> joystick e pulsante SALTA.</p>
+  <button id="play">INIZIA L'AVVENTURA</button>
+</div>
+<div id="loading">
+  <div>Preparazione della giungla…<br><small>Al primo avvio attendi qualche secondo.</small></div>
+</div>
+
 <script type="module">
 import * as THREE from './vendor/three/three.module.js';
 import { GLTFLoader } from './vendor/three/examples/jsm/loaders/GLTFLoader.js';
 
-const $=id=>document.getElementById(id);
-const isMobile=matchMedia('(pointer:coarse)').matches;
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9cae98);
-scene.fog=new THREE.FogExp2(0x9cae98,0.0105);
-const camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,260);
-function sixty(){return 64}
-const renderer=new THREE.WebGLRenderer({antialias:!isMobile, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.75));
-renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const $ = id => document.getElementById(id);
+const isMobile = matchMedia('(pointer:coarse)').matches;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9cae98);
+scene.fog = new THREE.FogExp2(0x9cae98, 0.0105);
+
+const camera = new THREE.PerspectiveCamera(64, innerWidth/innerHeight, .1, 260);
+const renderer = new THREE.WebGLRenderer({
+  antialias: !isMobile,
+  powerPreference: 'high-performance'
+});
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.15 : 1.6));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('game').appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xcfe4d2,0x35402a,1.45));
-const sun=new THREE.DirectionalLight(0xffe2b2,2.1);
-sun.position.set(-32,48,22);sun.castShadow=true;
-sun.shadow.mapSize.set(isMobile?1024:1536,isMobile?1024:1536);
-sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;
-sun.shadow.bias=-0.00025;sun.shadow.normalBias=.035;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xcfe4d2, 0x35402a, 1.45));
 
-const mat=(color,rough=.92,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const groundMat=mat(0x4c5937),pathMat=mat(0x776b50),stoneMat=mat(0x77766a),darkStone=mat(0x41483e),mossMat=mat(0x354c2c),goldMat=mat(0xc99a3b,.3,.68),waterMat=new THREE.MeshPhysicalMaterial({color:0x397d83,roughness:.18,metalness:.18,clearcoat:.8,clearcoatRoughness:.12});
-function mesh(geo,material,x,y,z,cast=true,receive=true){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=receive;scene.add(m);return m}
-function block(x,y,z,w,h,d,material){return mesh(new THREE.BoxGeometry(w,h,d),material,x,y,z)}
-function makeRng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-const rnd=makeRng(90210);
+const sun = new THREE.DirectionalLight(0xffe2b2, 2.1);
+sun.position.set(-32,48,22);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isMobile ? 768 : 1280, isMobile ? 768 : 1280);
+sun.shadow.camera.left = -42;
+sun.shadow.camera.right = 42;
+sun.shadow.camera.top = 42;
+sun.shadow.camera.bottom = -42;
+sun.shadow.bias = -0.00025;
+sun.shadow.normalBias = .035;
+scene.add(sun);
 
-// Terreno ondulato a griglia: leggero per il chip grafico del Redmi.
-const terrainGeo=new THREE.PlaneGeometry(170,170,70,70);terrainGeo.rotateX(-Math.PI/2);
-const pos=terrainGeo.attributes.position;
-for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);let h=Math.sin(x*.075)*.24+Math.cos(z*.09)*.22+Math.sin((x+z)*.035)*.28;pos.setY(i,h)}
-terrainGeo.computeVertexNormals();mesh(terrainGeo,groundMat,0,-.12,0,false,true);
+const mat = (color, rough=.92, metal=0) =>
+  new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal});
+
+const groundMat = mat(0x4c5937);
+const pathMat = mat(0x776b50);
+const stoneMat = mat(0x77766a);
+const darkStone = mat(0x41483e);
+const mossMat = mat(0x354c2c);
+const goldMat = mat(0xc99a3b,.3,.68);
+const waterMat = new THREE.MeshPhysicalMaterial({
+  color:0x397d83, roughness:.18, metalness:.18,
+  clearcoat:.8, clearcoatRoughness:.12
+});
+
+function mesh(geo, material, x,y,z, cast=true, receive=true) {
+  const m = new THREE.Mesh(geo,material);
+  m.position.set(x,y,z);
+  m.castShadow = cast;
+  m.receiveShadow = receive;
+  scene.add(m);
+  return m;
+}
+function block(x,y,z,w,h,d,material) {
+  return mesh(new THREE.BoxGeometry(w,h,d),material,x,y,z);
+}
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s*1664525+1013904223) >>> 0;
+    return s/4294967296;
+  };
+}
+const rnd = makeRng(90210);
+
+// TERRENO
+const terrainGeo = new THREE.PlaneGeometry(170,170,70,70);
+terrainGeo.rotateX(-Math.PI/2);
+const pos = terrainGeo.attributes.position;
+for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i), z=pos.getZ(i);
+  const h=Math.sin(x*.075)*.24+
+          Math.cos(z*.09)*.22+
+          Math.sin((x+z)*.035)*.28;
+  pos.setY(i,h);
+}
+terrainGeo.computeVertexNormals();
+mesh(terrainGeo,groundMat,0,-.12,0,false,true);
 block(0,-.02,0,6.8,.12,112,pathMat);
-for(let i=0;i<34;i++){const z=48-i*2.9;const slab=mesh(new THREE.BoxGeometry(2.5,.12,1.8),mat(i%2?0x77715f:0x91866d),Math.sin(i*1.7)*1.25,.04,z,false,true);slab.rotation.y=(rnd()-.5)*.12}
 
-// Rocce e radici con geometrie irregolari, non cubi ripetuti.
-const rockGeo=new THREE.IcosahedronGeometry(1,1);
-for(let i=0;i<105;i++){let x=(rnd()-.5)*78,z=(rnd()-.5)*105;if(Math.abs(x)<5.2)continue;let r=.25+rnd()*1.25;let m=mesh(rockGeo,mat(i%3===0?0x666b59:0x4d5941),x,r*.32,z);m.scale.set(r*(.8+rnd()),r*.45,r*(.75+rnd()));m.rotation.set(rnd(),rnd()*3,rnd())}
+for(let i=0;i<34;i++){
+  const z=48-i*2.9;
+  const slab=mesh(
+    new THREE.BoxGeometry(2.5,.12,1.8),
+    mat(i%2 ? 0x77715f : 0x91866d),
+    Math.sin(i*1.7)*1.25,.04,z,false,true
+  );
+  slab.rotation.y=(rnd()-.5)*.12;
+}
+
+// ROCCE
+const rockGeo = new THREE.IcosahedronGeometry(1,1);
+for(let i=0;i<105;i++){
+  const x=(rnd()-.5)*78;
+  const z=(rnd()-.5)*105;
+  if(Math.abs(x)<5.2) continue;
+  const r=.25+rnd()*1.25;
+  const m=mesh(rockGeo,mat(i%3===0?0x666b59:0x4d5941),x,r*.32,z);
+  m.scale.set(r*(.8+rnd()),r*.45,r*(.75+rnd()));
+  m.rotation.set(rnd(),rnd()*3,rnd());
+}
+
+// RADICI
 const rootMat=mat(0x4b3928);
-for(let i=0;i<34;i++){const x=(rnd()-.5)*65,z=(rnd()-.5)*92;if(Math.abs(x)<6)continue;const r=.18+rnd()*.25;const root=mesh(new THREE.CylinderGeometry(r*.35,r,4+rnd()*3,7),rootMat,x,.25,z);root.rotation.z=(rnd()-.5)*1.2;root.rotation.x=(rnd()-.5)*.5}
+for(let i=0;i<34;i++){
+  const x=(rnd()-.5)*65;
+  const z=(rnd()-.5)*92;
+  if(Math.abs(x)<6) continue;
+  const r=.18+rnd()*.25;
+  const root=mesh(
+    new THREE.CylinderGeometry(r*.35,r,4+rnd()*3,7),
+    rootMat,x,.25,z
+  );
+  root.rotation.z=(rnd()-.5)*1.2;
+  root.rotation.x=(rnd()-.5)*.5;
+}
 
-// Santuario in pietra, con colonne, gradini, architrave e muschio.
+// TEMPIO
 const templeZ=-48;
-block(0,.1,templeZ,21,.55,15,darkStone);block(0,.65,templeZ,19,.65,13,stoneMat);block(0,1.15,templeZ-1,17,.45,11,darkStone);
-for(let x=-7;x<=7;x+=3.5){const col=mesh(new THREE.CylinderGeometry(.63,.78,5.4,12),stoneMat,x,3.8,templeZ-5);const base=mesh(new THREE.CylinderGeometry(.95,.95,.32,12),darkStone,x,1.2,templeZ-5);const cap=mesh(new THREE.CylinderGeometry(.85,.85,.35,12),darkStone,x,6.45,templeZ-5);}
-block(0,6.85,templeZ-5,19,1,2.2,darkStone);block(0,7.55,templeZ-5,16,.55,2.1,stoneMat);
-for(let i=0;i<6;i++)block(0,.3+i*.28,templeZ-9-i*.9,10-i*.85,.5,1.9,stoneMat);
+block(0,.1,templeZ,21,.55,15,darkStone);
+block(0,.65,templeZ,19,.65,13,stoneMat);
+block(0,1.15,templeZ-1,17,.45,11,darkStone);
+
+for(let x=-7;x<=7;x+=3.5){
+  mesh(new THREE.CylinderGeometry(.63,.78,5.4,12),stoneMat,x,3.8,templeZ-5);
+  mesh(new THREE.CylinderGeometry(.95,.95,.32,12),darkStone,x,1.2,templeZ-5);
+  mesh(new THREE.CylinderGeometry(.85,.85,.35,12),darkStone,x,6.45,templeZ-5);
+}
+block(0,6.85,templeZ-5,19,1,2.2,darkStone);
+block(0,7.55,templeZ-5,16,.55,2.1,stoneMat);
+
+for(let i=0;i<6;i++){
+  block(0,.3+i*.28,templeZ-9-i*.9,10-i*.85,.5,1.9,stoneMat);
+}
 block(0,3.25,templeZ-6.12,3.4,5.5,.3,mat(0x171d18));
-for(let i=0;i<15;i++){const x=(rnd()-.5)*17,z=templeZ-6+(rnd()-.5)*10;const patch=mesh(new THREE.SphereGeometry(.55,7,5),mossMat,x,1.2+rnd()*2,z);patch.scale.set(1.6,.18,.7)}
 
-// Specchio d'acqua e ruscello.
-const pool=mesh(new THREE.CircleGeometry(5.5,36),waterMat,13,.015,-24,false,false);pool.rotation.x=-Math.PI/2;
-const stream=mesh(new THREE.PlaneGeometry(2.8,35),waterMat,-13,.012,-26,false,false);stream.rotation.x=-Math.PI/2;stream.rotation.z=.12;
+for(let i=0;i<15;i++){
+  const x=(rnd()-.5)*17;
+  const z=templeZ-6+(rnd()-.5)*10;
+  const patch=mesh(new THREE.SphereGeometry(.55,7,5),mossMat,x,1.2+rnd()*2,z);
+  patch.scale.set(1.6,.18,.7);
+}
 
-// Caricamento modelli CC0 Poly Haven: se un file manca il gioco resta giocabile.
-const loader=new GLTFLoader();
-const modelDefs=[{id:'tree_small_02',count:26,min:.85,max:1.5},{id:'jacaranda_tree',count:9,min:.65,max:1.1},{id:'fern_02',count:55,min:.55,max:1.25}];
-const loadedModels={};
-async function loadModel(id){for(const ext of ['gltf','glb']){try{const gltf=await new Promise((resolve,reject)=>loader.load(`./assets/${id}/scene.${ext}`,resolve,undefined,reject));const root=gltf.scene;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.roughness=Math.max(o.material.roughness??.8,.55)}}});return root}catch(e){}}console.warn('Modello non disponibile:',id);return null}
-function fallbackPlant(kind){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.3,3.4,7),rootMat);trunk.position.y=1.7;g.add(trunk);for(let i=0;i<6;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),mat(kind==='fern'?0x31552c:0x31502d));leaf.position.set((rnd()-.5)*2.1,2.7+rnd()*1.4,(rnd()-.5)*2);leaf.scale.set(1.1,.35,.55);g.add(leaf)}return g}
-function scatterModel(model,count,min,max){for(let i=0;i<count;i++){const side=rnd()<.5?-1:1;const x=side*(6.7+rnd()*31),z=-54+rnd()*108;if(z<-43&&Math.abs(x)<13)continue;const o=model.clone(true);const s=min+rnd()*(max-min);o.scale.setScalar(s);o.position.set(x,0,z);o.rotation.y=rnd()*Math.PI*2;scene.add(o)}}
-async function buildFoliage(){for(const def of modelDefs){let model=await loadModel(def.id);if(!model)model=fallbackPlant(def.id==='fern_02'?'fern':'tree');scatterModel(model,def.count,def.min,def.max)}}
+// ACQUA
+const pool=mesh(new THREE.CircleGeometry(5.5,36),waterMat,13,.015,-24,false,false);
+pool.rotation.x=-Math.PI/2;
+const stream=mesh(new THREE.PlaneGeometry(2.8,35),waterMat,-13,.012,-26,false,false);
+stream.rotation.x=-Math.PI/2;
+stream.rotation.z=.12;
 
-// Personaggio temporaneo in stile avventura: geometria leggera, silhouette leggibile.
-const player=new THREE.Group();scene.add(player);
-const skin=mat(0xb77b55),shirt=mat(0x87613b),pants=mat(0x343a32),boots=mat(0x211e19),leather=mat(0x57452b);
-const torso=mesh(new THREE.CapsuleGeometry(.36,.72,4,8),shirt,0,1.35,0);torso.position.set(0,1.35,0);player.add(torso);scene.remove(torso);
-function part(geo,material,x,y,z){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;player.add(o);return o}
+// MODELLI VEGETAZIONE
+const loader = new GLTFLoader();
+const modelDefs = [
+  {id:'tree_small_02',count:26,min:.85,max:1.5},
+  {id:'jacaranda_tree',count:9,min:.65,max:1.1},
+  {id:'fern_02',count:55,min:.55,max:1.25}
+];
+
+async function loadModel(id){
+  for(const ext of ['gltf','glb']){
+    try{
+      const gltf=await new Promise((resolve,reject)=>{
+        loader.load(`./assets/${id}/scene.${ext}`,resolve,undefined,reject);
+      });
+      const root=gltf.scene;
+      root.traverse(o=>{
+        if(o.isMesh){
+          o.castShadow=true;
+          o.receiveShadow=true;
+          if(o.material) o.material.roughness=Math.max(o.material.roughness??.8,.55);
+        }
+      });
+      return root;
+    }catch(e){}
+  }
+  console.warn('Modello non disponibile:',id);
+  return null;
+}
+
+function fallbackPlant(kind){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(
+    new THREE.CylinderGeometry(.16,.3,3.4,7),rootMat
+  );
+  trunk.position.y=1.7;
+  g.add(trunk);
+  for(let i=0;i<6;i++){
+    const leaf=new THREE.Mesh(
+      new THREE.SphereGeometry(1,8,6),
+      mat(kind==='fern'?0x31552c:0x31502d)
+    );
+    leaf.position.set((rnd()-.5)*2.1,2.7+rnd()*1.4,(rnd()-.5)*2);
+    leaf.scale.set(1.1,.35,.55);
+    g.add(leaf);
+  }
+  return g;
+}
+
+function scatterModel(model,count,min,max){
+  for(let i=0;i<count;i++){
+    const side=rnd()<.5?-1:1;
+    const x=side*(6.7+rnd()*31);
+    const z=-54+rnd()*108;
+    if(z<-43&&Math.abs(x)<13) continue;
+    const o=model.clone(true);
+    const s=min+rnd()*(max-min);
+    o.scale.setScalar(s);
+    o.position.set(x,0,z);
+    o.rotation.y=rnd()*Math.PI*2;
+    scene.add(o);
+  }
+}
+
+async function buildFoliage(){
+  for(const def of modelDefs){
+    let model=await loadModel(def.id);
+    if(!model) model=fallbackPlant(def.id==='fern_02'?'fern':'tree');
+    scatterModel(model,def.count,def.min,def.max);
+  }
+}
+
+// PERSONAGGIO DI RISERVA
+const player=new THREE.Group();
+scene.add(player);
+
+const fallbackAvatar=new THREE.Group();
+player.add(fallbackAvatar);
+
+const skin=mat(0xb77b55);
+const shirt=mat(0x87613b);
+const pants=mat(0x343a32);
+const boots=mat(0x211e19);
+const leather=mat(0x57452b);
+
+function part(geo,material,x,y,z){
+  const o=new THREE.Mesh(geo,material);
+  o.position.set(x,y,z);
+  o.castShadow=true;
+  fallbackAvatar.add(o);
+  return o;
+}
+
+part(new THREE.CapsuleGeometry(.36,.72,4,8),shirt,0,1.35,0);
 part(new THREE.SphereGeometry(.28,14,12),skin,0,2.05,0);
 part(new THREE.CylinderGeometry(.39,.34,.12,12),leather,0,2.31,0);
 part(new THREE.BoxGeometry(.52,.62,.28),leather,0,1.35,.35);
+
 const legs=[],arms=[];
-for(const x of [-.19,.19]){legs.push(part(new THREE.CapsuleGeometry(.14,.62,3,7),pants,x,.55,0));part(new THREE.BoxGeometry(.25,.16,.38),boots,x,.12,-.06)}
-for(const x of [-.45,.45])arms.push(part(new THREE.CapsuleGeometry(.11,.55,3,7),shirt,x,1.4,0));
+for(const x of [-.19,.19]){
+  legs.push(part(new THREE.CapsuleGeometry(.14,.62,3,7),pants,x,.55,0));
+  part(new THREE.BoxGeometry(.25,.16,.38),boots,x,.12,-.06);
+}
+for(const x of [-.45,.45]){
+  arms.push(part(new THREE.CapsuleGeometry(.11,.55,3,7),shirt,x,1.4,0));
+}
 player.position.set(0,0,37);
 
-// Reliquie.
+// CARICAMENTO PERSONAGGIO 3D ANIMATO
+let avatarMixer=null;
+let avatarActions={};
+let activeAvatarAction=null;
+
+function activateAvatarAction(name){
+  const next=avatarActions[name];
+  if(!next || activeAvatarAction===next) return;
+  if(activeAvatarAction) activeAvatarAction.fadeOut(.18);
+  next.reset().fadeIn(.18).play();
+  activeAvatarAction=next;
+}
+
+async function loadAvatar(){
+  try{
+    const gltf=await new Promise((resolve,reject)=>{
+      loader.load(
+        './assets/character/adventurer.glb',
+        resolve,
+        undefined,
+        reject
+      );
+    });
+
+    const model=gltf.scene;
+    model.traverse(o=>{
+      if(o.isMesh){
+        o.castShadow=true;
+        o.receiveShadow=true;
+        if(o.material){
+          o.material.roughness=Math.max(o.material.roughness??.8,.58);
+        }
+      }
+    });
+
+    const originalBox=new THREE.Box3().setFromObject(model);
+    const originalSize=originalBox.getSize(new THREE.Vector3());
+    if(!Number.isFinite(originalSize.y)||originalSize.y<.1){
+      throw new Error('Dimensioni del personaggio non valide');
+    }
+
+    model.scale.setScalar(2.15/originalSize.y);
+    const scaledBox=new THREE.Box3().setFromObject(model);
+    model.position.y-=scaledBox.min.y;
+    model.rotation.y=Math.PI;
+    player.add(model);
+
+    fallbackAvatar.visible=false;
+
+    if(gltf.animations && gltf.animations.length){
+      avatarMixer=new THREE.AnimationMixer(model);
+      const clips=gltf.animations;
+
+      const findClip=terms=>
+        clips.find(c=>terms.some(t=>c.name.toLowerCase().includes(t)));
+
+      const idle=findClip(['idle','stand'])||clips[0];
+      const walk=findClip(['walk','locomotion','run'])||idle;
+      const jumpClip=findClip(['jump']);
+
+      avatarActions.idle=avatarMixer.clipAction(idle);
+      avatarActions.walk=avatarMixer.clipAction(walk);
+
+      if(jumpClip){
+        avatarActions.jump=avatarMixer.clipAction(jumpClip);
+      }
+
+      activateAvatarAction('idle');
+    }
+    return true;
+  }catch(error){
+    console.warn('Modello 3D non disponibile, uso il personaggio di riserva.',error);
+    return false;
+  }
+}
+
+// RELIQUIE
 const relics=[];
-function makeRelic(x,z){const g=new THREE.Group();g.position.set(x,.9,z);scene.add(g);const core=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),goldMat);core.castShadow=true;g.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.075,8,28),goldMat);ring.rotation.x=Math.PI/2;g.add(ring);const light=new THREE.PointLight(0xffc45b,1.3,5);g.add(light);relics.push({group:g,found:false})}
-makeRelic(-10,14);makeRelic(11,-12);makeRelic(0,-34);
+function makeRelic(x,z){
+  const g=new THREE.Group();
+  g.position.set(x,.9,z);
+  scene.add(g);
 
-// Controlli touch e tastiera.
-const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
-let joyX=0,joyY=0,dragging=false,started=false,jumping=false,vy=0,won=false,walkTime=0;
-const stick=$('stick'),knob=$('knob');
-function joyMove(e){if(!dragging)return;const r=stick.getBoundingClientRect(),dx0=e.clientX-(r.left+r.width/2),dy0=e.clientY-(r.top+r.height/2),len=Math.hypot(dx0,dy0),max=44,dx=len>max?dx0/len*max:dx0,dy=len>max?dy0/len*max:dy0;joyX=dx/max;joyY=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
-stick.addEventListener('pointerdown',e=>{dragging=true;stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',joyMove);function joyEnd(){dragging=false;joyX=joyY=0;knob.style.transform='translate(0,0)'}stick.addEventListener('pointerup',joyEnd);stick.addEventListener('pointercancel',joyEnd);
-function jump(){if(started&&!jumping){jumping=true;vy=7.1}}$('jump').addEventListener('pointerdown',jump);addEventListener('keydown',e=>{if(e.code==='Space')jump()});
-let msgTimer;function message(t){$('message').textContent=t;$('message').style.display='block';clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('message').style.display='none',2600)}
-$('play').addEventListener('click',async()=>{if(started)return;started=true;$('start').style.display='none';$('loading').style.display='flex';if(isMobile)$('controls').style.display='block';await buildFoliage();$('loading').style.display='none';message('Trova le tre reliquie perdute!')});
+  const core=new THREE.Mesh(new THREE.OctahedronGeometry(.48,1),goldMat);
+  core.castShadow=true;
+  g.add(core);
 
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.075,8,28),goldMat);
+  ring.rotation.x=Math.PI/2;
+  g.add(ring);
+
+  const light=new THREE.PointLight(0xffc45b,1.3,5);
+  g.add(light);
+
+  relics.push({group:g,found:false});
+}
+makeRelic(-10,14);
+makeRelic(11,-12);
+makeRelic(0,-34);
+
+// CONTROLLI
+const keys={};
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){
+    e.preventDefault();
+  }
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+let joyX=0,joyY=0,dragging=false,started=false;
+let jumping=false,vy=0,won=false,walkTime=0;
+
+const stick=$('stick');
+const knob=$('knob');
+
+function joyMove(e){
+  if(!dragging)return;
+  const r=stick.getBoundingClientRect();
+  const dx0=e.clientX-(r.left+r.width/2);
+  const dy0=e.clientY-(r.top+r.height/2);
+  const len=Math.hypot(dx0,dy0);
+  const max=44;
+  const dx=len>max?dx0/len*max:dx0;
+  const dy=len>max?dy0/len*max:dy0;
+  joyX=dx/max;
+  joyY=dy/max;
+  knob.style.transform=`translate(${dx}px,${dy}px)`;
+}
+
+stick.addEventListener('pointerdown',e=>{
+  dragging=true;
+  stick.setPointerCapture(e.pointerId);
+  joyMove(e);
+});
+stick.addEventListener('pointermove',joyMove);
+
+function joyEnd(){
+  dragging=false;
+  joyX=0;
+  joyY=0;
+  knob.style.transform='translate(0,0)';
+}
+stick.addEventListener('pointerup',joyEnd);
+stick.addEventListener('pointercancel',joyEnd);
+
+function jump(){
+  if(started&&!jumping&&!won){
+    jumping=true;
+    vy=7.1;
+    if(avatarActions.jump) activateAvatarAction('jump');
+  }
+}
+$('jump').addEventListener('pointerdown',jump);
+addEventListener('keydown',e=>{
+  if(e.code==='Space') jump();
+});
+
+let msgTimer;
+function message(t){
+  $('message').textContent=t;
+  $('message').style.display='block';
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(()=>$('message').style.display='none',2600);
+}
+
+$('play').addEventListener('click',async()=>{
+  if(started)return;
+  started=true;
+  $('start').style.display='none';
+  $('loading').style.display='flex';
+  if(isMobile)$('controls').style.display='block';
+
+  await buildFoliage();
+  await loadAvatar();
+
+  $('loading').style.display='none';
+  message('Trova le tre reliquie perdute!');
+});
+
+// CICLO DI GIOCO
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;relics.forEach((r,i)=>{if(!r.found){r.group.rotation.y+=dt*.85;r.group.position.y=.9+Math.sin(t*1.7+i)*.13}});
-if(started&&!won){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyY,s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;const moving=Math.hypot(f,s)>.13;if(moving){const l=Math.hypot(f,s);f/=l;s/=l;const speed=(keys.ShiftLeft||keys.ShiftRight?7.2:4.7)*dt;player.position.z-=f*speed;player.position.x+=s*speed;player.rotation.y=Math.atan2(s,f);walkTime+=dt*8;legs[0].rotation.x=Math.sin(walkTime)*.52;legs[1].rotation.x=-Math.sin(walkTime)*.52;arms[0].rotation.x=-Math.sin(walkTime)*.3;arms[1].rotation.x=Math.sin(walkTime)*.3}else{legs.forEach(o=>o.rotation.x=THREE.MathUtils.damp(o.rotation.x,0,7,dt));arms.forEach(o=>o.rotation.x=THREE.MathUtils.damp(o.rotation.x,0,7,dt))}
-player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-55,44);if(jumping){vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;jumping=false}}
-for(const r of relics){if(!r.found&&player.position.distanceTo(r.group.position)<2.1){r.found=true;scene.remove(r.group);const n=relics.filter(v=>v.found).length;$('relics').textContent=`RELIQUIE ${n} / 3`;message('Reliquia recuperata!');if(n===3)message('Hai tutte le reliquie! Raggiungi il tempio.')}}
-if(player.position.z<-44&&Math.abs(player.position.x)<8&&relics.every(r=>r.found)){won=true;$('status').textContent='MISSIONE COMPLETATA';message('MISSIONE COMPLETATA! Il tempio è stato ritrovato!')}}
-const target=new THREE.Vector3(player.position.x,player.position.y+2.0,player.position.z),behind=new THREE.Vector3(Math.sin(player.rotation.y)*7.2,4.4,Math.cos(player.rotation.y)*7.2);camera.position.lerp(target.clone().add(behind),1-Math.pow(.002,dt));camera.lookAt(target.x,target.y-.25,target.z-2.6);renderer.render(scene,camera)}
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(clock.getDelta(),.04);
+  const t=clock.elapsedTime;
+
+  relics.forEach((r,i)=>{
+    if(!r.found){
+      r.group.rotation.y+=dt*.85;
+      r.group.position.y=.9+Math.sin(t*1.7+i)*.13;
+    }
+  });
+
+  if(avatarMixer) avatarMixer.update(dt);
+
+  if(started&&!won){
+    let f=(keys.KeyW||keys.ArrowUp?1:0)-
+          (keys.KeyS||keys.ArrowDown?1:0)-joyY;
+    let s=(keys.KeyD||keys.ArrowRight?1:0)-
+          (keys.KeyA||keys.ArrowLeft?1:0)+joyX;
+
+    const moving=Math.hypot(f,s)>.13;
+
+    if(moving){
+      activateAvatarAction('walk');
+
+      const l=Math.hypot(f,s);
+      f/=l;
+      s/=l;
+
+      const speed=(keys.ShiftLeft||keys.ShiftRight?7.2:4.7)*dt;
+      player.position.z-=f*speed;
+      player.position.x+=s*speed;
+      player.rotation.y=Math.atan2(s,f);
+
+      walkTime+=dt*8;
+      legs[0].rotation.x=Math.sin(walkTime)*.52;
+      legs[1].rotation.x=-Math.sin(walkTime)*.52;
+      arms[0].rotation.x=-Math.sin(walkTime)*.3;
+      arms[1].rotation.x=Math.sin(walkTime)*.3;
+    }else{
+      activateAvatarAction('idle');
+      legs.forEach(o=>o.rotation.x=THREE.MathUtils.damp(o.rotation.x,0,7,dt));
+      arms.forEach(o=>o.rotation.x=THREE.MathUtils.damp(o.rotation.x,0,7,dt));
+    }
+
+    player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);
+    player.position.z=THREE.MathUtils.clamp(player.position.z,-55,44);
+
+    if(jumping){
+      vy-=18*dt;
+      player.position.y+=vy*dt;
+      if(player.position.y<=0){
+        player.position.y=0;
+        vy=0;
+        jumping=false;
+        activateAvatarAction(moving?'walk':'idle');
+      }
+    }
+
+    for(const r of relics){
+      if(!r.found && player.position.distanceTo(r.group.position)<2.1){
+        r.found=true;
+        scene.remove(r.group);
+        const n=relics.filter(v=>v.found).length;
+        $('relics').textContent=`RELIQUIE ${n} / 3`;
+        message('Reliquia recuperata!');
+        if(n===3)message('Hai tutte le reliquie! Raggiungi il tempio.');
+      }
+    }
+
+    if(player.position.z<-44 &&
+       Math.abs(player.position.x)<8 &&
+       relics.every(r=>r.found)){
+      won=true;
+      $('status').textContent='MISSIONE COMPLETATA';
+      message('MISSIONE COMPLETATA! Il tempio è stato ritrovato!');
+    }
+  }
+
+  const target=new THREE.Vector3(
+    player.position.x,
+    player.position.y+2,
+    player.position.z
+  );
+
+  const behind=new THREE.Vector3(
+    Math.sin(player.rotation.y)*7.2,
+    4.4,
+    Math.cos(player.rotation.y)*7.2
+  );
+
+  camera.position.lerp(
+    target.clone().add(behind),
+    1-Math.pow(.002,dt)
+  );
+  camera.lookAt(target.x,target.y-.25,target.z-2.6);
+
+  renderer.render(scene,camera);
+}
+
 animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.75))});
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.6));
+});
 </script>
 </body>
 </html>
