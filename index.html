@@ -201,9 +201,109 @@ for(let i=0;i<7;i++){
 
 // Controlli
 
+// CONTROLLI
+const keys={};
+let yaw=0;
+let pitch=0.18;
+let verticalSpeed=0;
+let grounded=true;
+let collected=0;
+let started=false;
 
+const stickBase=document.getElementById('stickBase');
+const stick=document.getElementById('stick');
+const jumpButton=document.getElementById('jump');
 
+let joyX=0,joyY=0;
 
+stickBase.addEventListener('pointerdown',e=>{
+ stickBase.setPointerCapture(e.pointerId);
+ moveStick(e);
+});
+
+stickBase.addEventListener('pointermove',e=>{
+ if(stickBase.hasPointerCapture(e.pointerId))moveStick(e);
+});
+
+function moveStick(e){
+ const r=stickBase.getBoundingClientRect();
+ let x=e.clientX-(r.left+r.width/2);
+ let y=e.clientY-(r.top+r.height/2);
+ const max=42;
+ const d=Math.hypot(x,y);
+ if(d>max){x=x/d*max;y=y/d*max;}
+ joyX=x/max;
+ joyY=y/max;
+ stick.style.transform=`translate(${x}px,${y}px)`;
+}
+
+function resetStick(){
+ joyX=0;
+ joyY=0;
+ stick.style.transform='translate(0,0)';
+}
+
+stickBase.addEventListener('pointerup',resetStick);
+stickBase.addEventListener('pointercancel',resetStick);
+
+jumpButton.addEventListener('pointerdown',e=>{
+ e.preventDefault();
+ keys.Space=true;
+});
+jumpButton.addEventListener('pointerup',()=>keys.Space=false);
+jumpButton.addEventListener('pointercancel',()=>keys.Space=false);
+
+addEventListener('keydown',e=>{
+ keys[e.code]=true;
+ if(e.code==='Space')e.preventDefault();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+// Telecamera touch
+let touchLookId=null;
+let lastTouchX=0;
+let lastTouchY=0;
+
+renderer.domElement.style.touchAction='none';
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!started||e.pointerType!=='touch'||e.clientX<innerWidth*0.4)return;
+ touchLookId=e.pointerId;
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(e.pointerId!==touchLookId)return;
+ yaw-=(e.clientX-lastTouchX)*0.006;
+ pitch=Math.max(-0.15,Math.min(0.65,pitch+(e.clientY-lastTouchY)*0.004));
+ lastTouchX=e.clientX;
+ lastTouchY=e.clientY;
+});
+
+function stopTouchLook(e){
+ if(e.pointerId===touchLookId)touchLookId=null;
+}
+
+renderer.domElement.addEventListener('pointerup',stopTouchLook);
+renderer.domElement.addEventListener('pointercancel',stopTouchLook);
+
+// Mouse per computer
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===renderer.domElement){
+  yaw-=e.movementX*0.0025;
+  pitch=Math.max(-0.15,Math.min(0.65,pitch+e.movementY*0.002));
+ }
+});
+
+// Avvio gioco
+document.getElementById('play').addEventListener('click',()=>{
+ started=true;
+ document.getElementById('start').style.display='none';
+ if(matchMedia('(pointer:fine)').matches){
+  renderer.domElement.requestPointerLock();
+ }
+});
 
 function updatePlayer(dt){
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
